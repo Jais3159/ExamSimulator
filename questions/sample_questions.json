@@ -1,0 +1,66 @@
+[
+  {
+    "id": "exam-java-basics-001",
+    "title": "Java Fundamentals — Practice Exam",
+    "description": "Test your understanding of core Java concepts including OOP, data types, control flow, and exception handling.",
+    "duration_minutes": 30,
+    "total_marks": 20,
+    "questions": [
+      {
+        "id": "q1",
+        "question_type": "mcq",
+        "question_text": "Which of the following is NOT a primitive data type in Java?",
+        "options": ["int", "float", "String", "boolean"],
+        "correct_answer": "String",
+        "explanation": "String is a class in Java (java.lang.String), not a primitive data type. The eight primitive types are: byte, short, int, long, float, double, char, and boolean.",
+        "topic": "Data Types",
+        "difficulty": "easy"
+      },
+      {
+        "id": "q2",
+        "question_type": "mcq",
+        "question_text": "What is the output of: System.out.println(10 + 20 + \"Hello\" + 10 + 20);",
+        "options": ["1020Hello1020", "30Hello1020", "30Hello30", "Compilation error"],
+        "correct_answer": "30Hello1020",
+        "explanation": "Java evaluates left-to-right. 10+20=30 (numeric), then 30+\"Hello\"=\"30Hello\" (string concat), then \"30Hello\"+10=\"30Hello10\", then +20=\"30Hello1020\".",
+        "topic": "Operators",
+        "difficulty": "medium"
+      },
+      {
+        "id": "q3",
+        "question_type": "mcq",
+        "question_text": "Which keyword is used to prevent a class from being inherited?",
+        "options": ["static", "final", "abstract", "private"],
+        "correct_answer": "final",
+        "explanation": "The 'final' keyword when applied to a class prevents it from being subclassed. For example: final class MyClass { }",
+        "topic": "OOP",
+        "difficulty": "easy"
+      },
+      {
+        "id": "q4",
+        "question_type": "mcq",
+        "question_text": "What happens when you try to compile and run a class with two public classes in the same file?",
+        "options": [
+          "Both classes compile successfully",
+          "Compilation error — only one public class per file",
+          "Runtime error",
+          "Only the first class is compiled"
+        ],
+        "correct_answer": "Compilation error — only one public class per file",
+        "explanation": "Java enforces a rule that each source file can contain at most one public class, and the filename must match that class name.",
+        "topic": "Java Basics",
+        "difficulty": "easy"
+      },
+      {
+        "id": "q5",
+        "question_type": "mcq",
+        "question_text": "Which collection class allows duplicate elements and maintains insertion order?",
+        "options": ["HashSet", "TreeSet", "ArrayList", "HashMap"],
+        "correct_answer": "ArrayList",
+        "explanation": "ArrayList implements List, which allows duplicates and preserves insertion order. Sets do not allow duplicates, and Maps store key-value pairs.",
+        "topic": "Collections",
+        "difficulty": "medium"
+      }
+    ]
+  }
+]

@@ -1,0 +1,16 @@
+# ── Core ─────────────────────────────────────────────────────────
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+pydantic==2.11.4
+pydantic-settings==2.9.1
+
+# ── Database ─────────────────────────────────────────────────────
+sqlalchemy==2.0.41
+
+# ── HTTP client (for LM Studio calls) ───────────────────────────
+httpx==0.28.1
+
+# ── Testing ──────────────────────────────────────────────────────
+pytest==8.4.1
+pytest-asyncio==1.0.0
+httpx  # also used as TestClient transport
