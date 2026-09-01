@@ -35,15 +35,19 @@ class Settings(BaseSettings):
     # ── LM Studio (local AI) ────────────────────────────────────
     LM_STUDIO_BASE_URL: str = "http://localhost:1234/v1"
     LM_STUDIO_MODEL: str = ""
-    LM_STUDIO_TIMEOUT: int = 180  # seconds
+    LM_STUDIO_TIMEOUT: int = 300  # seconds (generous for coding on large models)
+    LM_STUDIO_TIMEOUT_MCQ: int = 180  # seconds (same baseline; speed gains come from reduced token budget)
 
     # ── Question-Type Benchmark Token Budgets (Configurable) ────
-    TOKEN_BUDGET_MCQ: int = 350
-    TOKEN_BUDGET_NUMERICAL: int = 300
-    TOKEN_BUDGET_SQL: int = 500
-    TOKEN_BUDGET_THEORY: int = 600
-    TOKEN_BUDGET_CODING: int = 4096
-    TOKEN_BUDGET_DEFAULT: int = 500
+    # NOTE: Reasoning models (e.g. Qwen3.5 reasoning-distilled) consume max_tokens
+    # for BOTH internal thinking AND visible output. Budgets must be large enough
+    # to accommodate reasoning overhead. For MCQ, /no_think is used to skip thinking.
+    TOKEN_BUDGET_MCQ: int = 300
+    TOKEN_BUDGET_NUMERICAL: int = 400
+    TOKEN_BUDGET_SQL: int = 1024
+    TOKEN_BUDGET_THEORY: int = 1024
+    TOKEN_BUDGET_CODING: int = 8192
+    TOKEN_BUDGET_DEFAULT: int = 1024
 
     model_config = SettingsConfigDict(
         env_file=str(BASE_DIR / ".env"),

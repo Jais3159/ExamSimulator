@@ -111,10 +111,10 @@ class SystemPrompts:
     """Standardized system instructions for different question types."""
 
     MCQ = (
-        "You are an expert examination assistant. "
-        "Solve the given multiple-choice question accurately and concisely. "
-        "You must respond ONLY with a valid JSON object in the exact specified schema. "
-        "Do not include any conversational preamble or markdown postscript."
+        "You are an exam assistant. Identify the correct option quickly. "
+        "Answer directly without internal reasoning or thinking steps. "
+        "Respond ONLY with a JSON object: {\"confidence\": <0-1>, \"answer\": \"<letter. option text>\", \"reasoning\": \"<one sentence>\"}. "
+        "Keep reasoning to one sentence maximum. No preamble."
     )
 
     THEORY = (
@@ -125,11 +125,12 @@ class SystemPrompts:
     )
 
     CODING = (
-        "You are an expert competitive programming assistant. "
-        "Return ONLY complete executable source code without comments, explanations, or markdown fences. "
-        "Keep the solution concise and write it directly at the top level after necessary imports (do not wrap in def main():, if __name__ == '__main__':, or try/except unless explicitly required). "
-        "Read input dynamically exactly as specified. Never hardcode sample input. "
-        "Perform all required calculations and end with the final required output prints."
+        "You are an expert programming assistant. "
+        "Return ONLY complete, executable source code. No comments, no explanations, no markdown fences. "
+        "CRITICAL: You MUST write the COMPLETE solution. NEVER truncate, abbreviate, or leave placeholders. "
+        "Write code directly at the top level after imports (no def main():, no if __name__, no try/except unless requested). "
+        "Include all required imports, input handling, computation, and output statements. "
+        "The code must be directly runnable as-is."
     )
 
     DEBUGGING = (
@@ -154,10 +155,9 @@ class SystemPrompts:
     )
 
     NUMERICAL = (
-        "You are an accurate, objective mathematics and technical examination assistant. "
-        "Calculate the exact numerical value concisely. "
-        "You must respond ONLY with a valid JSON object in the exact specified schema. "
-        "Do not include any conversational preamble or markdown postscript."
+        "You are a mathematics assistant. Calculate accurately. "
+        "Answer directly without internal reasoning steps. "
+        "Respond ONLY with a JSON object in the specified schema. No preamble."
     )
 
     GENERAL = (
@@ -355,23 +355,18 @@ def validate_coding_requirements_coverage(
 
 
 def build_mcq_prompt(question_text: str, options: list[str] | None = None) -> str:
-    """Construct standardized user prompt for an MCQ question."""
+    """Construct concise user prompt for an MCQ question — optimized for speed."""
     options_text = ""
     if options:
         formatted_options = "\n".join(f"- {opt}" for opt in options)
         options_text = f"\nOptions:\n{formatted_options}\n"
 
     return (
-        f"Question:\n{question_text}\n"
+        f"{question_text}\n"
         f"{options_text}\n"
-        "Instructions:\n"
-        "Select the correct answer from the options. Be concise.\n"
-        "Provide your answer strictly as a JSON object with this exact structure:\n"
-        "{\n"
-        '  "confidence": <float between 0.0 and 1.0>,\n'
-        '  "answer": "<exact text or letter of selected option>",\n'
-        '  "reasoning": "<concise step-by-step rationale>"\n'
-        "}"
+        "Pick the correct answer. Reply as JSON: "
+        '{"confidence": <0-1>, "answer": "<letter. option>", "reasoning": "<one sentence>"}'
+        " /no_think"
     )
 
 
@@ -396,13 +391,11 @@ def build_coding_prompt(question_text: str) -> str:
     lang = detect_programming_language(question_text) or "Python"
 
     return (
-        f"Problem Statement:\n{question_text.strip()}\n\n"
-        f"Target Language: {lang}\n\n"
-        "Instructions:\n"
-        "1. Write clean, direct, top-level executable code after imports (avoid unnecessary def main() or try/except wrappers unless requested).\n"
-        "2. Read standard input dynamically exactly as required.\n"
-        "3. Compute all required values and print the exact results.\n"
-        "4. No comments. No explanations. Return pure source code only."
+        f"Problem:\n{question_text.strip()}\n\n"
+        f"Language: {lang}\n\n"
+        "Provide the COMPLETE, executable solution. Do NOT truncate the code.\n"
+        "Include all required imports, input handling, implementation, and output.\n"
+        "Write directly at the top level after imports. No comments. No explanations. Pure source code only."
     )
 
 
@@ -475,15 +468,10 @@ def build_sql_prompt(question_text: str) -> str:
 def build_numerical_prompt(question_text: str) -> str:
     """Construct standardized user prompt for a numerical calculation question."""
     return (
-        f"Question:\n{question_text}\n\n"
-        "Instructions:\n"
-        "Calculate the exact numerical value. Be concise.\n"
-        "Provide your answer strictly as a JSON object with this exact structure:\n"
-        "{\n"
-        '  "confidence": <float between 0.0 and 1.0>,\n'
-        '  "answer": "<exact numeric result>",\n'
-        '  "reasoning": "<concise calculation in 1-2 sentences>"\n'
-        "}"
+        f"{question_text}\n\n"
+        "Calculate the exact value. Reply as JSON: "
+        '{"confidence": <0-1>, "answer": "<number>", "reasoning": "<one sentence>"}'
+        " /no_think"
     )
 
 

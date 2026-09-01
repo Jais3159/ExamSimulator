@@ -282,7 +282,7 @@ export default function FloatingAIAssistant() {
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-white select-none">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 text-xs font-bold shadow-xs">
+          <div className="flex h-3 w-3 items-center justify-center rounded bg-white text-slate-700 border border-slate-200 text-[6px] font-bold">
             🤖
           </div>
           <div>

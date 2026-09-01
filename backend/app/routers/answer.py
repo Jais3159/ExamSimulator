@@ -73,12 +73,10 @@ async def get_question_answer(
         if len(opts) >= 2:
             clean_options = opts
 
-    # Determine target model
+    # Determine target model — use settings directly to avoid extra /models HTTP call
     target_model = payload.model_id
     if not target_model:
-        target_model = await provider.get_active_model()
-        if not target_model:
-            target_model = provider.settings.LM_STUDIO_MODEL or "default"
+        target_model = provider.settings.LM_STUDIO_MODEL or "default"
 
     # Step 1: Detect question category before generating the answer
     classifier = get_question_classifier()
@@ -97,6 +95,18 @@ async def get_question_answer(
     token_budget = get_max_tokens_for_type(q_type)
     if q_type in ["CODING", "DEBUGGING"]:
         token_budget = max(token_budget, 4096)
+
+    # Step 2b: Type-specific generation parameters for speed & quality
+    settings = provider.settings
+    if q_type in ["MCQ", "NUMERICAL"]:
+        temperature = 0.0  # Deterministic for factual MCQs
+        request_timeout = float(settings.LM_STUDIO_TIMEOUT_MCQ)
+    elif is_coding or q_type == "DEBUGGING":
+        temperature = 0.2
+        request_timeout = float(settings.LM_STUDIO_TIMEOUT)
+    else:
+        temperature = 0.3
+        request_timeout = float(settings.LM_STUDIO_TIMEOUT)
 
     # Step 3 & 4: Execution via LM Studio with automatic CODING retry
     from app.services.prompt_templates import (
@@ -117,14 +127,20 @@ async def get_question_answer(
 
     for attempt in range(1, max_attempts + 1):
         current_user_prompt = user_prompt if attempt == 1 else build_coding_retry_prompt(question_text)
+        current_budget = token_budget
+
+        # On retry, escalate token budget if previous attempt hit the limit
+        if attempt > 1:
+            current_budget = max(token_budget, 12288)
 
         result = await provider.send_prompt(
             prompt=current_user_prompt,
             model=target_model,
             system_prompt=sys_prompt,
-            temperature=0.2,
-            max_tokens=token_budget,
+            temperature=temperature,
+            max_tokens=current_budget,
             response_format=schema,
+            timeout_override=request_timeout,
         )
 
         finish_reason = result.get("finish_reason", "stop")
@@ -151,6 +167,16 @@ async def get_question_answer(
                 )
 
         raw_response = result.get("response", "") or ""
+
+        # Check finish_reason="length" — model ran out of tokens
+        # For coding, this strongly indicates truncated code — trigger retry
+        if is_coding and finish_reason == "length" and attempt < max_attempts:
+            logger.warning(
+                "Coding attempt %d/%d hit token limit (finish_reason=length, tokens=%s). Retrying with higher budget...",
+                attempt, max_attempts, str(tokens_used),
+            )
+            last_validation_reason = "Token budget exhausted (finish_reason=length)"
+            continue
 
         if is_coding:
             # Plain-text extraction for CODING: do NOT call extract_and_parse_json()
@@ -200,7 +226,8 @@ async def get_question_answer(
         validation_result = "FAILED" if is_incomplete else "PASSED"
 
         logger.info(
-            "Coding Generation Attempt | attempt_number=%d | finish_reason=%s | generated_tokens=%s | answer_length=%d | validation_result=%s | validation_reason=%s",
+            "Generation Attempt | type=%s | attempt=%d | finish_reason=%s | tokens=%s | len=%d | validation=%s | reason=%s",
+            q_type,
             attempt,
             finish_reason,
             str(tokens_used),
@@ -245,5 +272,4 @@ async def get_question_answer(
         latency_ms=total_latency_ms,
         question_type=q_type,
     )
-
 

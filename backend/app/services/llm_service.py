@@ -177,6 +177,7 @@ class LMStudioProvider:
         temperature: float = 0.7,
         max_tokens: int | None = None,
         response_format: dict[str, Any] | None = None,
+        timeout_override: float | None = None,
     ) -> dict[str, Any]:
         """
         Send a chat completion request to LM Studio and measure round-trip latency & token metrics.
@@ -189,6 +190,7 @@ class LMStudioProvider:
             temperature: Sampling temperature (default: 0.7).
             max_tokens: Optional maximum token limit.
             response_format: Optional structured output response_format (e.g. json_schema).
+            timeout_override: Optional per-request timeout in seconds (overrides class-level timeout).
 
         Returns:
             dict containing:
@@ -224,10 +226,11 @@ class LMStudioProvider:
             payload["response_format"] = response_format
 
         url = f"{self.base_url}/chat/completions"
+        request_timeout = timeout_override if timeout_override is not None else self.timeout
         start_time = time.perf_counter()
 
         try:
-            async with httpx.AsyncClient(timeout=self.timeout) as client:
+            async with httpx.AsyncClient(timeout=request_timeout) as client:
                 resp = await client.post(url, json=payload)
                 latency_ms = round((time.perf_counter() - start_time) * 1000, 2)
 
